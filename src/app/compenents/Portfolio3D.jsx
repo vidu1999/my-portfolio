@@ -93,7 +93,7 @@ const socialLinks = [
   },
   {
     label: "📞",
-    href: "tel:+94762303781",
+    href: "tel:+94711789229",
     title: "Call",
   },
 ];
