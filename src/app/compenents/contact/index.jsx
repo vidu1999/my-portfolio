@@ -329,7 +329,7 @@ export default function App() {
 
                 <div className="space-y-5">
                   <ContactRow icon={Mail}   label="Email"    value="vidurakavindadev@gmail.com" gradient="from-fuchsia-500 to-violet-600" glow="rgba(168,85,247,.45)" />
-                  <ContactRow icon={Phone}  label="Phone"    value="+94 76 230 3781"  gradient="from-sky-400 to-blue-600"      glow="rgba(59,130,246,.45)" />
+                  <ContactRow icon={Phone}  label="Phone"    value="+94 71 178 9229"  gradient="from-sky-400 to-blue-600"      glow="rgba(59,130,246,.45)" />
                   <ContactRow icon={MapPin} label="Location" value="SRI LANKA,COlOMBO" gradient="from-violet-400 to-fuchsia-600" glow="rgba(167,139,250,.45)" />
                 </div>
 
