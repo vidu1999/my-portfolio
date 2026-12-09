@@ -36,11 +36,12 @@ export default function ExperienceGate({ mode, report, busy, busyLabel, notice, 
       ? 'xr'
       : 'walkthrough';
 
-  const primaryLabel = {
-    xr: isAR ? 'ENTER AR EXPERIENCE' : 'ENTER VR EXPERIENCE',
-    camera: 'ENTER AR (CAMERA MODE)',
-    stage: 'ENTER 3D STAGE MODE',
-    walkthrough: 'ENTER 3D WALKTHROUGH',
+  const primaryLabel = isAR ? 'ENTER AR EXPERIENCE' : 'ENTER VR EXPERIENCE';
+  const modeHint = {
+    xr: isAR ? 'This device supports WebXR surface placement.' : 'This device supports headset VR.',
+    camera: 'On this device, the camera overlay mode will be used.',
+    stage: 'On this device, the 3D stage mode will be used (no camera needed).',
+    walkthrough: 'On this device, the interactive 3D walkthrough will be used.',
   }[primary];
 
   return (
@@ -96,6 +97,7 @@ export default function ExperienceGate({ mode, report, busy, busyLabel, notice, 
             >
               {busy ? busyLabel || 'Preparing…' : primaryLabel}
             </button>
+            <p className="text-center text-xs text-gray-400">{modeHint}</p>
             {isAR && report?.camera && (
               <button
                 type="button"

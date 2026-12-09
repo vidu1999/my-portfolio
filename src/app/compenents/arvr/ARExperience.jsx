@@ -32,7 +32,7 @@ function CanvasBridge({ onReady }) {
 }
 
 const MESSAGES = {
-  permission: 'Camera permission was declined — continuing in 3D stage mode.',
+  permission: 'The AR session was declined — continuing in the best available mode.',
   unsupported: 'WebXR is not available on this browser — continuing with the best available mode.',
   render: 'The immersive session could not start here — continuing in the fallback mode.',
   'hit-test': 'Surface detection is unavailable here — continuing without surface placement.',
@@ -48,6 +48,7 @@ export default function ARExperience() {
   const [notice, setNotice] = useState('');
   const [section, setSection] = useState('intro');
   const [placed, setPlaced] = useState(false);
+  const [glCtx, setGlCtx] = useState(null);
 
   const containerRef = useRef(null);
   const videoRef = useRef(null);
@@ -269,11 +270,11 @@ export default function ARExperience() {
 
   // kick off the XR session once the renderer exists
   useEffect(() => {
-    if (phase === 'running' && tier === 'xr' && glRef.current && !sessionRef.current) {
-      startXRMode(glRef.current.gl);
+    if (phase === 'running' && tier === 'xr' && glCtx && !sessionRef.current) {
+      startXRMode(glCtx.gl);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, tier]);
+  }, [phase, tier, glCtx]);
 
   useEffect(() => {
     if (tier === 'camera' && phase === 'running' && videoRef.current && cameraStreamRef.current) {
@@ -283,6 +284,7 @@ export default function ARExperience() {
 
   const handleCanvasReady = useCallback((ctx) => {
     glRef.current = ctx;
+    setGlCtx(ctx);
   }, []);
 
   const exitToSite = () => {

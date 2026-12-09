@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { useGLTF } from '@react-three/drei';
+import { useGLTF, useAnimations } from '@react-three/drei';
 import {
   projectsData,
   testimonials,
@@ -107,7 +107,8 @@ function Hotspot({ width, height, action, onAction, ...props }) {
 
 /** vkjanime.glb (the portfolio's real avatar model), auto-fit like VkjAnime. */
 export function Avatar({ fitHeight = 0.55, yOffset = 0, ...props }) {
-  const { scene } = useGLTF(modelAsset('vkjanime.glb'));
+  const { scene, animations } = useGLTF(modelAsset('vkjanime.glb'));
+  const { actions } = useAnimations(animations, scene);
   const inner = useRef();
   const fit = useMemo(() => {
     const box = new THREE.Box3().setFromObject(scene);
@@ -122,9 +123,15 @@ export function Avatar({ fitHeight = 0.55, yOffset = 0, ...props }) {
       position: [-center.x * scale, -center.y * scale + yOffset, -center.z * scale],
     };
   }, [scene, fitHeight, yOffset]);
+  useEffect(() => {
+    const first = Object.values(actions)[0];
+    if (first) {
+      first.reset().play();
+    }
+  }, [actions]);
   useFrame((state) => {
     if (inner.current) {
-      inner.current.rotation.y = Math.PI + Math.sin(state.clock.elapsedTime * 0.28) * 0.32;
+      inner.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.28) * 0.32;
     }
   });
   return (

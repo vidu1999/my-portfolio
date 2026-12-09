@@ -24,7 +24,8 @@ export function attachGestures(el, { onDrag, onPinch, onPan, onTap } = {}) {
   const centroid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
   const onDown = (e) => {
-    el.setPointerCapture?.(e.pointerId);
+    // NOTE: no setPointerCapture here — capturing on the container would
+    // redirect click delivery away from overlay buttons (chips/links).
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) {
       downAt = performance.now();
@@ -122,8 +123,9 @@ export class WalkRig {
   }
 
   moveTo(position, lookAt, duration = 1.0) {
+    // three's camera forward is (-sin yaw, 0, -cos yaw) → yaw = atan2(pos-look)
     const q = lookAt
-      ? Math.atan2(position.x - lookAt.x, position.z - lookAt.z) + Math.PI
+      ? Math.atan2(position.x - lookAt.x, position.z - lookAt.z)
       : this.yaw;
     this.target = {
       position: position.clone(),

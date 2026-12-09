@@ -42,15 +42,18 @@ function CameraBridge({ onReady }) {
 }
 
 /** Walkthrough rig owner (fallback tier). */
-function RigOwner({ onRig }) {
+function RigOwner({ rigRef }) {
   const camera = useThree((s) => s.camera);
   useEffect(() => {
     const rig = new WalkRig(camera);
     camera.position.set(...STATIONS.overview.cam);
     rig.moveTo(new THREE.Vector3(...STATIONS.screen.cam), new THREE.Vector3(...STATIONS.screen.look), 1.2);
-    onRig && onRig(rig);
-    return () => rig.dispose();
-  }, [camera, onRig]);
+    rigRef.current = rig;
+    return () => {
+      rigRef.current = null;
+      rig.dispose();
+    };
+  }, [camera, rigRef]);
   return null;
 }
 
@@ -76,6 +79,7 @@ export default function VRExperience() {
   const [notice, setNotice] = useState('');
   const [section, setSection] = useState('screen');
   const [activeStation, setActiveStation] = useState('screen');
+  const [glCtx, setGlCtx] = useState(null);
 
   const containerRef = useRef(null);
   const glRef = useRef(null);
@@ -218,14 +222,15 @@ export default function VRExperience() {
   );
 
   useEffect(() => {
-    if (phase === 'running' && tier === 'xr' && glRef.current && !sessionRef.current) {
-      startXRMode(glRef.current.gl);
+    if (phase === 'running' && tier === 'xr' && glCtx && !sessionRef.current) {
+      startXRMode(glCtx.gl);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, tier]);
+  }, [phase, tier, glCtx]);
 
   const handleCanvasReady = useCallback((ctx) => {
     glRef.current = ctx;
+    setGlCtx(ctx);
     locomotionRef.current.group = workspaceRef.current;
   }, []);
 
@@ -259,7 +264,7 @@ export default function VRExperience() {
               <group ref={workspaceRef}>
                 <VrWorkspace section={section} onAction={handleAction} xr={tier === 'xr'} />
               </group>
-              {tier === 'walkthrough' && <RigOwner onRig={(rig) => (rigRef.current = rig)} />}
+              {tier === 'walkthrough' && <RigOwner rigRef={rigRef} />}
               <Ticker rigRef={rigRef} locomotionRef={locomotionRef} />
               <CameraBridge onReady={handleCanvasReady} />
             </SafeCanvas>
