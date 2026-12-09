@@ -1,7 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import {BtnList} from '@/app/data'
-import { Github, Home, Linkedin, NotebookText, Palette, Phone, Twitter, User } from "lucide-react";
+import { Github, Home, Linkedin, NotebookText, Palette, Phone, Twitter, User, Scan, Glasses } from "lucide-react";
 const getIcon = (icon) => {
     switch (icon) {
     case "home":
@@ -20,6 +20,10 @@ const getIcon = (icon) => {
     return <Twitter className="w-full h-auto" strokeWidth={1.5} />;
     case "resume":
     return <NotebookText className="w-full h-auto" strokeWidth={1.5} />;
+    case "ar":
+    return <Scan className="w-full h-auto" strokeWidth={1.5} />;
+    case "vr":
+    return <Glasses className="w-full h-auto" strokeWidth={1.5} />;
     
     default:
     return <Home className="w-full h-auto" strokeWidth={1.5} />;

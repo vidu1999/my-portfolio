@@ -278,6 +278,8 @@ export const BtnList = [
     icon: "resume",
     newTab: false,
   },
+  { label: "AR", link: "/ar", icon: "ar", newTab: false },
+  { label: "VR", link: "/vr", icon: "vr", newTab: false },
 ];
 
 export const ImgList=[
@@ -297,5 +299,39 @@ export const ImgList=[
     name: "four.png",
   }
 ]
+
+// ── AR / VR experience content ────────────────────────────────────────────
+// Sourced from the existing portfolio content above and from the About /
+// Contact pages. The AR and VR experiences must never show invented data —
+// everything they render comes from these exports or projectsData.
+
+export const profileIntro = {
+  name: "VIDURA KAVINDA",
+  role: "Full Stack Developer",
+  headline: "Full Stack Developer with 6+ years of experience.",
+  bio: "I specialize in creating scalable, secure web applications using modern technologies — from pixel-perfect UIs to robust backend architectures.",
+  aboutShort: "I design sleek product interfaces, 3D web experiences, and polished interactive systems.",
+};
+
+export const skillTags = ["React", "Next.js", "Node.js", "TypeScript", "MongoDB", "Docker", "AWS"];
+
+// Mirrors the About page's language ring (repo counts + colors; percentages
+// are derived the same way the ring card derives them).
+export const languageRingData = [
+  { name: "Python", count: 7, color: "#3572A5" },
+  { name: "JavaScript", count: 6, color: "#f1e05a" },
+  { name: "CSS", count: 1, color: "#563d7c" },
+  { name: "C++", count: 1, color: "#f34b7d" },
+];
+
+export const contactInfo = {
+  email: "vidurakavindadev@gmail.com",
+  phone: "+94 71 178 9229",
+  phoneHref: "tel:+94711789229",
+  github: "https://www.github.com/Vidu1999",
+  linkedin: "https://www.linkedin.com/in/vidura-kavinda-a76b34204/",
+  x: "https://www.x.com/Vidura1999",
+  cvFile: "resume.pdf",
+};
 
 
