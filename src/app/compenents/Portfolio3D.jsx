@@ -296,20 +296,6 @@ const ProfilePanel = React.memo(function ProfilePanel({ active, onFront, showToa
       >
         <Link href="/contact">Contact Me </Link>
       </button>
-      <Link
-        href="/ar"
-        onClick={(e) => e.stopPropagation()}
-        className="cursor-pointer rounded-full bg-[linear-gradient(180deg,#4dff81,#22ff5e)] px-4 py-2.5 text-center text-sm font-extrabold text-[#03250f] shadow-[0_12px_20px_rgba(34,255,94,.22)] transition duration-150 hover:-translate-y-0.5"
-      >
-        ENTER AR EXPERIENCE
-      </Link>
-      <Link
-        href="/vr"
-        onClick={(e) => e.stopPropagation()}
-        className="cursor-pointer rounded-full border border-[#22ff5e]/40 bg-[#22ff5e]/10 px-4 py-2.5 text-center text-sm font-extrabold text-[#8dffab] shadow-[0_12px_20px_rgba(34,255,94,.12)] transition duration-150 hover:-translate-y-0.5"
-      >
-        ENTER VR EXPERIENCE
-      </Link>
     </div>
 
     <div className="mt-3.5 flex items-center justify-between gap-2">
