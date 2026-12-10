@@ -24,6 +24,9 @@ const STATIONS = {
   about: { label: 'About Panel', cam: [-0.72, 1.42, 1.35], look: [-1.62, 1.5, -0.55] },
   skills: { label: 'Skills Panel', cam: [0.72, 1.42, 1.35], look: [1.62, 1.5, -0.55] },
   overview: { label: 'Overview', cam: [0, 1.75, 3.3], look: [0, 1.15, -1.1] },
+  gallery: { label: 'Projects Gallery', cam: [0.85, 1.68, 0], look: [-3.55, 1.55, 0] },
+  aboutpage: { label: 'About Page', cam: [1.35, 1.55, 0], look: [3.55, 1.7, 0] },
+  contactpage: { label: 'Contact Page', cam: [0, 1.45, 2.35], look: [0, 1.55, 4.15] },
 };
 
 const MESSAGES = {
