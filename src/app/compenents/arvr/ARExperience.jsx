@@ -314,7 +314,7 @@ export default function ARExperience() {
       )}
 
       {phase === 'running' && (
-        <div ref={containerRef} className="fixed inset-0 z-40 bg-[#03070a]">
+        <div ref={containerRef} className="fixed inset-0 z-40 bg-[#0a1022]">
           <video
             ref={videoRef}
             className={`absolute inset-0 h-full w-full object-cover ${tier === 'camera' ? '' : 'hidden'}`}
@@ -328,7 +328,7 @@ export default function ARExperience() {
               dpr={[1, 2]}
               camera={{ fov: 55, position: [0, 1.02, 1.78], near: 0.05, far: 40 }}
             >
-              {tier === 'stage' && <color attach="background" args={['#03070a']} />}
+              {tier === 'stage' && <color attach="background" args={['#0a1022']} />}
               <ambientLight intensity={0.85} />
               <directionalLight position={[2.4, 3.2, 2.2]} intensity={0.75} />
               <group
@@ -354,11 +354,11 @@ export default function ARExperience() {
             transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4"
           >
-            <div className="pointer-events-auto rounded-2xl border border-white/10 bg-black/45 px-4 py-2.5 backdrop-blur-xl">
-              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-emerald-400">
+            <div className="pointer-events-auto rounded-[18px] border border-[rgba(118,230,255,.24)] bg-[rgba(8,16,34,.7)] px-3.5 py-2.5 shadow-[0_16px_28px_rgba(0,0,0,.28),0_0_20px_rgba(118,230,255,.10)] backdrop-blur-[14px]">
+              <p className="text-[11px] font-extrabold uppercase tracking-[.12em] text-[#76e6ff]">
                 AR Experience · {tier === 'xr' ? 'WebXR' : tier === 'camera' ? 'Camera' : '3D Stage'}
               </p>
-              <p className="mt-0.5 text-xs text-gray-300">
+              <p className="mt-0.5 text-xs text-[#9fb3d6]">
                 {tier === 'xr' && !placed
                   ? 'Point at a surface and tap to place the portfolio'
                   : 'Tap panels · drag to rotate · pinch to scale'}
@@ -369,7 +369,7 @@ export default function ARExperience() {
                 <button
                   type="button"
                   onClick={() => setPlaced(false)}
-                  className="rounded-full border border-white/15 bg-black/45 px-4 py-2 text-xs font-bold text-gray-200 backdrop-blur-xl transition hover:text-emerald-300"
+                  className="cursor-pointer rounded-full border border-white/15 bg-white/[.08] px-3.5 py-[9px] text-xs font-bold text-[#eff7ff] backdrop-blur-xl transition duration-150 hover:-translate-y-0.5"
                 >
                   Re-place
                 </button>
@@ -377,7 +377,7 @@ export default function ARExperience() {
               <Link
                 href="/"
                 onClick={exitToSite}
-                className="rounded-full border border-emerald-400/40 bg-emerald-400/15 px-4 py-2 text-xs font-bold text-emerald-200 backdrop-blur-xl transition hover:bg-emerald-400/25"
+                className="rounded-full bg-[linear-gradient(180deg,#9beeff,#6ccfff)] px-4 py-2.5 text-sm font-extrabold text-[#173050] shadow-[0_12px_20px_rgba(118,230,255,.18)] transition duration-150 hover:-translate-y-0.5"
               >
                 Exit to website
               </Link>
@@ -397,10 +397,10 @@ export default function ARExperience() {
                   key={s.id}
                   type="button"
                   onClick={() => setSection(s.id)}
-                  className={`rounded-full border px-4 py-2 text-xs font-bold backdrop-blur-xl transition ${
+                  className={`cursor-pointer rounded-full border px-3 py-[7px] text-[11px] font-bold tracking-[.01em] backdrop-blur-xl transition duration-150 hover:-translate-y-0.5 ${
                     section === s.id
-                      ? 'border-emerald-400/60 bg-emerald-400/20 text-emerald-200'
-                      : 'border-white/12 bg-black/45 text-gray-300 hover:text-white'
+                      ? 'border-transparent bg-[linear-gradient(180deg,rgba(255,255,255,.9),rgba(227,241,255,.85))] text-[#223052] shadow-[0_8px_18px_rgba(255,255,255,.16)]'
+                      : 'border-white/15 bg-white/[.07] text-[#d4e3ff]'
                   }`}
                 >
                   {s.glyph} {s.label}

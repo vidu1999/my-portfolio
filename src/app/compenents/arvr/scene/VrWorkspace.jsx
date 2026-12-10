@@ -63,11 +63,11 @@ function XRControllers({ onAction }) {
         <primitive key={i} object={gl.xr.getController(i)}>
           <mesh position={[0, 0, -0.05]} rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.012, 0.018, 0.1, 10]} />
-            <meshBasicMaterial color="#0d2416" toneMapped={false} />
+            <meshBasicMaterial color="#10203c" toneMapped={false} />
           </mesh>
           <mesh position={[0, 0, -0.55]} rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.0035, 0.0035, 1, 6]} />
-            <meshBasicMaterial color="#22ff5e" transparent opacity={0.55} toneMapped={false} />
+            <meshBasicMaterial color="#76e6ff" transparent opacity={0.55} toneMapped={false} />
           </mesh>
         </primitive>
       ))}
@@ -81,18 +81,18 @@ function DeskAndScreen({ onAction }) {
       {/* desk */}
       <mesh position={[0, 0.72, -1.35]}>
         <boxGeometry args={[2.1, 0.07, 0.72]} />
-        <meshStandardMaterial color="#0a1710" metalness={0.4} roughness={0.45} />
+        <meshStandardMaterial color="#0c1a2e" metalness={0.4} roughness={0.45} />
       </mesh>
       {[-0.92, 0.92].map((x) => (
         <mesh key={x} position={[x, 0.36, -1.35]}>
           <boxGeometry args={[0.08, 0.72, 0.6]} />
-          <meshStandardMaterial color="#071009" metalness={0.3} roughness={0.6} />
+          <meshStandardMaterial color="#081226" metalness={0.3} roughness={0.6} />
         </mesh>
       ))}
       {/* neon strip on desk edge */}
       <mesh position={[0, 0.765, -1.0]}>
         <boxGeometry args={[2.05, 0.012, 0.012]} />
-        <meshBasicMaterial color="#22ff5e" toneMapped={false} />
+        <meshBasicMaterial color="#76e6ff" toneMapped={false} />
       </mesh>
       {/* screen frame + display */}
       <mesh position={[0, 1.55, -1.74]}>
@@ -111,7 +111,7 @@ export default function VrWorkspace({ section = 'screen', onAction, xr = false }
       {/* ambient lights */}
       <ambientLight intensity={0.55} />
       <directionalLight position={[2.5, 4, 2]} intensity={0.8} />
-      <pointLight position={[0, 2.2, -1.2]} intensity={0.6} color="#22ff5e" />
+      <pointLight position={[0, 2.2, -1.2]} intensity={0.6} color="#76e6ff" />
 
       <DeskAndScreen onAction={onAction} />
 
@@ -124,11 +124,11 @@ export default function VrWorkspace({ section = 'screen', onAction, xr = false }
       {/* avatar pedestal + real model + nameplate */}
       <mesh position={[-1.15, 0.25, -1.05]}>
         <cylinderGeometry args={[0.3, 0.36, 0.5, 32]} />
-        <meshStandardMaterial color="#07140c" metalness={0.5} roughness={0.45} />
+        <meshStandardMaterial color="#0a1428" metalness={0.5} roughness={0.45} />
       </mesh>
       <mesh position={[-1.15, 0.515, -1.05]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.28, 0.32, 40]} />
-        <meshBasicMaterial color="#22ff5e" transparent opacity={0.6} toneMapped={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#76e6ff" transparent opacity={0.6} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
       <Avatar fitHeight={0.85} yOffset={0.52} position={[-1.15, 0, -1.05]} />
       <NamePlate position={[-1.15, 1.62, -1.05]} />
@@ -142,11 +142,11 @@ export default function VrWorkspace({ section = 'screen', onAction, xr = false }
       {/* neon rails */}
       <mesh position={[0, 0.012, -2.6]}>
         <boxGeometry args={[7, 0.012, 0.012]} />
-        <meshBasicMaterial color="#22ff5e" transparent opacity={0.7} toneMapped={false} />
+        <meshBasicMaterial color="#76e6ff" transparent opacity={0.7} toneMapped={false} />
       </mesh>
       <mesh position={[0, 0.012, 2.6]}>
         <boxGeometry args={[7, 0.012, 0.012]} />
-        <meshBasicMaterial color="#22ff5e" transparent opacity={0.7} toneMapped={false} />
+        <meshBasicMaterial color="#76e6ff" transparent opacity={0.7} toneMapped={false} />
       </mesh>
 
       {xr && <XRControllers onAction={onAction} />}

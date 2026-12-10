@@ -11,13 +11,13 @@
 import * as THREE from 'three';
 import { projectImage } from '@/app/lib/publicAsset';
 
-const ACCENT = '#22ff5e';
-const ACCENT_SOFT = '#4dff81';
-const TEXT = '#e8fff0';
-const DIM = '#cfe9d8';
-const MUTED = '#7e9a8b';
-const GLASS = 'rgba(5, 18, 11, 0.88)';
-const BORDER = 'rgba(34, 255, 94, 0.5)';
+const ACCENT = '#76e6ff';
+const ACCENT_SOFT = '#9beeff';
+const TEXT = '#f5fbff';
+const DIM = '#dfeeff';
+const MUTED = '#9fb3d6';
+const GLASS = 'rgba(10, 16, 34, 0.88)';
+const BORDER = 'rgba(118, 230, 255, 0.5)';
 const FONT = (px, weight = 600) => `${weight} ${px}px 'Chakra Petch', 'Segoe UI', sans-serif`;
 
 export function roundRect(ctx, x, y, w, h, r) {
@@ -71,7 +71,7 @@ export function repaintTexture(texture, draw) {
 
 function glassPanel(ctx, w, h, { glow = true } = {}) {
   if (glow) {
-    ctx.shadowColor = 'rgba(34, 255, 94, 0.25)';
+    ctx.shadowColor = 'rgba(118, 230, 255, 0.25)';
     ctx.shadowBlur = 34;
   }
   ctx.fillStyle = GLASS;
@@ -84,9 +84,9 @@ function glassPanel(ctx, w, h, { glow = true } = {}) {
   ctx.stroke();
   // top accent line
   const grad = ctx.createLinearGradient(w * 0.2, 0, w * 0.8, 0);
-  grad.addColorStop(0, 'rgba(34,255,94,0)');
+  grad.addColorStop(0, 'rgba(118,230,255,0)');
   grad.addColorStop(0.5, ACCENT);
-  grad.addColorStop(1, 'rgba(34,255,94,0)');
+  grad.addColorStop(1, 'rgba(118,230,255,0)');
   ctx.fillStyle = grad;
   roundRect(ctx, w * 0.2, 10, w * 0.6, 6, 3);
   ctx.fill();
@@ -220,7 +220,7 @@ function drawProjectText(ctx, project, w, h) {
   if (project.badge) {
     ctx.font = FONT(20, 700);
     const bw = ctx.measureText(project.badge).width + 36;
-    ctx.fillStyle = 'rgba(34,255,94,0.16)';
+    ctx.fillStyle = 'rgba(255,255,255,0.10)';
     roundRect(ctx, x, 428, bw, 44, 22);
     ctx.fill();
     ctx.strokeStyle = BORDER;
@@ -259,14 +259,13 @@ export function projectDetailTexture(project) {
     actions.forEach((a, i) => {
       const x = 90 + i * 290;
       const bw = 270;
-      ctx.fillStyle = 'rgba(34,255,94,0.18)';
+      const btn = ctx.createLinearGradient(0, 536, 0, 592);
+      btn.addColorStop(0, '#9beeff');
+      btn.addColorStop(1, '#6ccfff');
+      ctx.fillStyle = btn;
       roundRect(ctx, x, 536, bw, 56, 28);
       ctx.fill();
-      ctx.strokeStyle = BORDER;
-      ctx.lineWidth = 2;
-      roundRect(ctx, x, 536, bw, 56, 28);
-      ctx.stroke();
-      ctx.fillStyle = ACCENT_SOFT;
+      ctx.fillStyle = '#173050';
       ctx.textAlign = 'center';
       ctx.fillText(a.label, x + bw / 2, 572);
     });
@@ -319,7 +318,7 @@ export function skillsTexture(languageRing, skillTags) {
     ctx.font = FONT(21, 500);
     skillTags.forEach((tag, i) => {
       const y = 226 + i * 44;
-      ctx.fillStyle = 'rgba(34,255,94,0.12)';
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
       roundRect(ctx, 730, y - 26, 190, 38, 19);
       ctx.fill();
       ctx.fillStyle = DIM;
@@ -334,7 +333,7 @@ export function testimonialTexture(t) {
     glassPanel(ctx, w, h);
     drawTitle(ctx, 'TESTIMONIALS', w, 80, 46);
     ctx.font = FONT(120, 700);
-    ctx.fillStyle = 'rgba(34,255,94,0.35)';
+    ctx.fillStyle = 'rgba(118,230,255,0.35)';
     ctx.textAlign = 'left';
     ctx.fillText('“', 84, 236);
     ctx.font = FONT(29, 500);
@@ -363,10 +362,10 @@ export function contactTexture(contactInfo, projectCount) {
     const rows = contactRows(contactInfo);
     rows.forEach((r, i) => {
       const y = 168 + i * 74;
-      ctx.fillStyle = 'rgba(34,255,94,0.10)';
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
       roundRect(ctx, 110, y - 34, w - 220, 58, 29);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(34,255,94,0.30)';
+      ctx.strokeStyle = 'rgba(118,230,255,0.30)';
       ctx.lineWidth = 2;
       roundRect(ctx, 110, y - 34, w - 220, 58, 29);
       ctx.stroke();
@@ -426,15 +425,15 @@ export function stationTexture(label, glyph = '◆') {
 export function screenTexture(project) {
   // big VR desk screen: screenshot + title bar
   const tex = createTexture(1024, 576, (ctx, w, h) => {
-    ctx.fillStyle = '#04140b';
+    ctx.fillStyle = '#0a1022';
     roundRect(ctx, 0, 0, w, h, 26);
     ctx.fill();
   });
   repaintTexture(tex, (ctx, w, h) => {
-    ctx.fillStyle = '#04140b';
+    ctx.fillStyle = '#0a1022';
     roundRect(ctx, 0, 0, w, h, 26);
     ctx.fill();
-    ctx.fillStyle = 'rgba(34,255,94,0.12)';
+    ctx.fillStyle = 'rgba(118,230,255,0.12)';
     roundRect(ctx, 0, 0, w, 84, 26);
     ctx.fill();
     ctx.font = FONT(38, 700);
@@ -452,9 +451,9 @@ export function screenTexture(project) {
 
 export function gridFloorTexture() {
   return createTexture(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = '#04120a';
+    ctx.fillStyle = '#081026';
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(34,255,94,0.22)';
+    ctx.strokeStyle = 'rgba(118,230,255,0.22)';
     ctx.lineWidth = 2;
     for (let i = 0; i <= 8; i++) {
       const p = (i / 8) * w;
@@ -465,7 +464,7 @@ export function gridFloorTexture() {
       ctx.lineTo(w, p);
       ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(34,255,94,0.45)';
+    ctx.strokeStyle = 'rgba(118,230,255,0.45)';
     ctx.lineWidth = 4;
     ctx.strokeRect(2, 2, w - 4, h - 4);
   });

@@ -255,15 +255,15 @@ export default function VRExperience() {
       )}
 
       {phase === 'running' && (
-        <div ref={containerRef} className="fixed inset-0 z-40 bg-[#03070a]">
+        <div ref={containerRef} className="fixed inset-0 z-40 bg-[#0a1022]">
           <div className="absolute inset-0">
             <SafeCanvas
               gl={{ antialias: true, powerPreference: 'high-performance' }}
               dpr={[1, 2]}
               camera={{ fov: 62, position: [0, 1.42, 1.05], near: 0.05, far: 60 }}
             >
-              <color attach="background" args={['#03070a']} />
-              <fog attach="fog" args={['#03070a', 6, 16]} />
+              <color attach="background" args={['#0a1022']} />
+              <fog attach="fog" args={['#0a1022', 6, 16]} />
               <group ref={workspaceRef}>
                 <VrWorkspace section={section} onAction={handleAction} xr={tier === 'xr'} />
               </group>
@@ -280,11 +280,11 @@ export default function VRExperience() {
             transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4"
           >
-            <div className="pointer-events-auto rounded-2xl border border-white/10 bg-black/45 px-4 py-2.5 backdrop-blur-xl">
-              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-emerald-400">
+            <div className="pointer-events-auto rounded-[18px] border border-[rgba(118,230,255,.24)] bg-[rgba(8,16,34,.7)] px-3.5 py-2.5 shadow-[0_16px_28px_rgba(0,0,0,.28),0_0_20px_rgba(118,230,255,.10)] backdrop-blur-[14px]">
+              <p className="text-[11px] font-extrabold uppercase tracking-[.12em] text-[#76e6ff]">
                 VR Experience · {tier === 'xr' ? 'WebXR Headset' : '3D Walkthrough'}
               </p>
-              <p className="mt-0.5 text-xs text-gray-300">
+              <p className="mt-0.5 text-xs text-[#9fb3d6]">
                 {tier === 'xr'
                   ? 'Point a controller at any panel and pull the trigger'
                   : 'Drag to look · WASD / arrows to walk · tap panels'}
@@ -292,7 +292,7 @@ export default function VRExperience() {
             </div>
             <Link
               href="/"
-              className="pointer-events-auto rounded-full border border-emerald-400/40 bg-emerald-400/15 px-4 py-2 text-xs font-bold text-emerald-200 backdrop-blur-xl transition hover:bg-emerald-400/25"
+              className="pointer-events-auto rounded-full bg-[linear-gradient(180deg,#9beeff,#6ccfff)] px-4 py-2.5 text-sm font-extrabold text-[#173050] shadow-[0_12px_20px_rgba(118,230,255,.18)] transition duration-150 hover:-translate-y-0.5"
             >
               Exit to website
             </Link>
@@ -311,10 +311,10 @@ export default function VRExperience() {
                   key={id}
                   type="button"
                   onClick={() => gotoStation(id)}
-                  className={`rounded-full border px-4 py-2 text-xs font-bold backdrop-blur-xl transition ${
+                  className={`cursor-pointer rounded-full border px-3 py-[7px] text-[11px] font-bold tracking-[.01em] backdrop-blur-xl transition duration-150 hover:-translate-y-0.5 ${
                     activeStation === id
-                      ? 'border-emerald-400/60 bg-emerald-400/20 text-emerald-200'
-                      : 'border-white/12 bg-black/45 text-gray-300 hover:text-white'
+                      ? 'border-transparent bg-[linear-gradient(180deg,rgba(255,255,255,.9),rgba(227,241,255,.85))] text-[#223052] shadow-[0_8px_18px_rgba(255,255,255,.16)]'
+                      : 'border-white/15 bg-white/[.07] text-[#d4e3ff]'
                   }`}
                 >
                   {st.label}
