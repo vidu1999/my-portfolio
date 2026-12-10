@@ -22,11 +22,14 @@ import { modelAsset, publicAsset } from '@/app/lib/publicAsset';
 import {
   introTexture,
   aboutTexture,
+  aboutPageTexture,
+  aboutExtrasTexture,
   projectCardTexture,
   projectDetailTexture,
   skillsTexture,
   testimonialTexture,
   contactTexture,
+  contactPageTexture,
   contactRows,
   namePlateTexture,
   stationTexture,
@@ -261,6 +264,137 @@ export function ContactPanel({ onAction, ...props }) {
             key={r.label}
             width={W * 0.78}
             height={(58 / 640) * H * 1.15}
+            position={[0, y, 0.03]}
+            action={r.action}
+            onAction={onAction}
+          />
+        );
+      })}
+    </group>
+  );
+}
+
+// ── real-content zones: all projects, About page, Contact page ────────────
+
+/** Detail overlay for one wall card — mounted only while open (lazy texture). */
+function WallDetail({ project, onAction, onClose }) {
+  const detailTex = useTexture(() => projectDetailTexture(project), [project]);
+  const actions = projectActions(project);
+  return (
+    <group position={[0, 0, 0.02]}>
+      <Panel
+        texture={detailTex}
+        width={0.86}
+        height={0.54}
+        renderOrder={3}
+        action={{ type: 'noop' }}
+        onAction={onClose}
+      />
+      {actions.map((a, i) => (
+        <Hotspot
+          key={a.label}
+          width={0.227}
+          height={0.048}
+          position={[-0.24 + i * 0.242, -0.205, 0.05]}
+          action={a.url ? { type: 'url', url: a.url } : { type: 'cv' }}
+          onAction={onAction}
+        />
+      ))}
+    </group>
+  );
+}
+
+/** One real project card on the gallery wall — tap for details, real actions. */
+export function ProjectWallCard({ project, onAction, ...props }) {
+  const [detail, setDetail] = useState(false);
+  const cardTex = useTexture(() => projectCardTexture(project), [project]);
+  return (
+    <group {...props}>
+      <Panel
+        texture={cardTex}
+        width={0.86}
+        height={0.54}
+        action={{ type: 'noop' }}
+        onAction={() => setDetail(true)}
+      />
+      {detail && <WallDetail project={project} onAction={onAction} onClose={() => setDetail(false)} />}
+    </group>
+  );
+}
+
+/** The gallery wall: every real project, walk along it and tap any card. */
+export function ProjectWall({ onAction, ...props }) {
+  const titleTex = useTexture(() => stationTexture('PROJECT GALLERY', '\u25a6'), []);
+  return (
+    <group {...props}>
+      <Panel texture={titleTex} width={1.28} height={0.85} position={[0, 2.72, 0]} />
+      {projectsData.map((p, i) => {
+        const col = i % 7;
+        const row = Math.floor(i / 7);
+        const cx = (col - (row === 0 ? 3 : 2.5)) * 0.95;
+        return (
+          <ProjectWallCard
+            key={p.id}
+            project={p}
+            onAction={onAction}
+            position={[cx, row === 0 ? 1.92 : 1.3, 0]}
+          />
+        );
+      })}
+    </group>
+  );
+}
+
+/** The About page's hero/bio divs, rendered large. */
+export function AboutPagePanel(props) {
+  const texture = useTexture(() => aboutPageTexture(profileIntro), []);
+  return <Panel texture={texture} width={1.62} height={1.01} {...props} />;
+}
+
+/** The About page's language data + real connect rows (tappable). */
+export function AboutExtrasPanel({ onAction, ...props }) {
+  const texture = useTexture(() => aboutExtrasTexture(languageRingData, contactInfo), []);
+  const connects = contactRows(contactInfo).slice(2);
+  const W = 1.62;
+  const H = 1.01;
+  return (
+    <group {...props}>
+      <Panel texture={texture} width={W} height={H} />
+      {connects.map((r, i) => {
+        const py = 196 + i * 70 + 28;
+        const y = H / 2 - (py / 640) * H;
+        return (
+          <Hotspot
+            key={r.label}
+            width={W * 0.36}
+            height={(56 / 640) * H * 1.15}
+            position={[(752 / 1024 - 0.5) * W, y, 0.03]}
+            action={r.action}
+            onAction={onAction}
+          />
+        );
+      })}
+    </group>
+  );
+}
+
+/** The Contact page's hero copy + real info rows (tappable). */
+export function ContactPagePanel({ onAction, ...props }) {
+  const texture = useTexture(() => contactPageTexture(contactInfo, projectsData.length), []);
+  const rows = contactRows(contactInfo);
+  const W = 1.62;
+  const H = 1.01;
+  return (
+    <group {...props}>
+      <Panel texture={texture} width={W} height={H} />
+      {rows.map((r, i) => {
+        const py = 230 + i * 62 + 25;
+        const y = H / 2 - (py / 640) * H;
+        return (
+          <Hotspot
+            key={r.label}
+            width={W * 0.78}
+            height={(50 / 640) * H * 1.25}
             position={[0, y, 0.03]}
             action={r.action}
             onAction={onAction}

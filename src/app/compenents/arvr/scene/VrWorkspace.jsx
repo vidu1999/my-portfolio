@@ -22,6 +22,10 @@ import {
   StationPanel,
   GridFloor,
   Waypoint,
+  ProjectWall,
+  AboutPagePanel,
+  AboutExtrasPanel,
+  ContactPagePanel,
 } from './panels';
 
 function XRControllers({ onAction }) {
@@ -133,11 +137,26 @@ export default function VrWorkspace({ section = 'screen', onAction, xr = false }
       <Avatar fitHeight={0.85} yOffset={0.52} position={[-1.15, 0, -1.05]} />
       <NamePlate position={[-1.15, 1.62, -1.05]} />
 
+      {/* ── real-content zones: walk towards them and everything is there ── */}
+
+      {/* LEFT wall: all 13 real projects as a gallery */}
+      <ProjectWall position={[-3.55, 0, 0]} rotation={[0, Math.PI / 2, 0]} onAction={onAction} />
+
+      {/* RIGHT wall: the About page content (hero/bio + languages/connect) */}
+      <AboutPagePanel position={[3.55, 1.78, -1.15]} rotation={[0, -Math.PI / 2, 0]} />
+      <AboutExtrasPanel position={[3.55, 1.78, 1.15]} rotation={[0, -Math.PI / 2, 0]} onAction={onAction} />
+
+      {/* BACK wall: the Contact page content with the real tappable rows */}
+      <ContactPagePanel position={[0, 1.55, 4.15]} rotation={[0, Math.PI, 0]} onAction={onAction} />
+
       {/* floor waypoints → interactive navigation */}
       <Waypoint position={[0, 0.012, 0.55]} action={{ type: 'goto', id: 'screen' }} onAction={onAction} active={section === 'screen'} />
       <Waypoint position={[-1.15, 0.012, 0.35]} action={{ type: 'goto', id: 'about' }} onAction={onAction} active={section === 'about'} />
       <Waypoint position={[1.15, 0.012, 0.35]} action={{ type: 'goto', id: 'skills' }} onAction={onAction} active={section === 'skills'} />
       <Waypoint position={[0, 0.012, 1.85]} action={{ type: 'goto', id: 'overview' }} onAction={onAction} />
+      <Waypoint position={[-2.55, 0.012, 0]} action={{ type: 'goto', id: 'gallery' }} onAction={onAction} />
+      <Waypoint position={[2.55, 0.012, 0]} action={{ type: 'goto', id: 'aboutpage' }} onAction={onAction} />
+      <Waypoint position={[0, 0.012, 3.15]} action={{ type: 'goto', id: 'contactpage' }} onAction={onAction} />
 
       {/* neon rails */}
       <mesh position={[0, 0.012, -2.6]}>

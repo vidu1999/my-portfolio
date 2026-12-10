@@ -469,3 +469,131 @@ export function gridFloorTexture() {
     ctx.strokeRect(2, 2, w - 4, h - 4);
   });
 }
+
+// ── real-page content zones (About page, Contact page) ─────────────────────
+
+/** The About page's hero/bio divs: greeting, name, role, real bio, real stats. */
+export function aboutPageTexture(profile) {
+  return createTexture(1024, 640, (ctx, w, h) => {
+    glassPanel(ctx, w, h);
+    ctx.textAlign = 'center';
+    ctx.font = FONT(26, 600);
+    ctx.fillStyle = ACCENT_SOFT;
+    ctx.fillText('HELLO! I AM', w / 2, 78);
+    ctx.font = FONT(62, 700);
+    ctx.fillStyle = TEXT;
+    ctx.fillText('VIDURA KAVINDA', w / 2, 148);
+    ctx.font = FONT(30, 600);
+    ctx.fillStyle = ACCENT;
+    ctx.fillText(`I'm a ${profile.role}`, w / 2, 204);
+    ctx.font = FONT(24, 500);
+    ctx.fillStyle = DIM;
+    wrapLines(ctx, `${profile.headline} ${profile.bio}`, w - 170)
+      .slice(0, 4)
+      .forEach((l, i) => ctx.fillText(l, w / 2, 272 + i * 38));
+    // the About page's StatBadge row (real values)
+    [
+      ['6+', 'Years'],
+      ['15+', 'Projects'],
+      ['15+', 'Clients'],
+    ].forEach(([num, label], i) => {
+      const x = w / 2 + (i - 1) * 226;
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      roundRect(ctx, x - 100, 478, 200, 100, 18);
+      ctx.fill();
+      ctx.font = FONT(42, 700);
+      ctx.fillStyle = TEXT;
+      ctx.fillText(num, x, 518);
+      ctx.font = FONT(22, 600);
+      ctx.fillStyle = MUTED;
+      ctx.fillText(label, x, 556);
+    });
+  });
+}
+
+/** The About page's language ring data + real connect rows (GitHub/LinkedIn/CV). */
+export function aboutExtrasTexture(languageRing, contactInfo) {
+  return createTexture(1024, 640, (ctx, w, h) => {
+    glassPanel(ctx, w, h);
+    drawTitle(ctx, 'LANGUAGES & CONNECT', w, 76, 42);
+    const total = languageRing.reduce((s, l) => s + l.count, 0);
+    // left: the About page's language ring as rows (real counts + percentages)
+    ctx.textAlign = 'left';
+    ctx.font = FONT(26, 600);
+    ctx.fillStyle = ACCENT;
+    ctx.fillText('LANGUAGES', 92, 152);
+    languageRing.forEach((l, i) => {
+      const y = 208 + i * 66;
+      const pct = (l.count / total) * 100;
+      ctx.font = FONT(26, 600);
+      ctx.fillStyle = TEXT;
+      ctx.textAlign = 'left';
+      ctx.fillText(l.name, 92, y);
+      ctx.font = FONT(22, 500);
+      ctx.fillStyle = MUTED;
+      ctx.textAlign = 'right';
+      ctx.fillText(`${l.count} \u00b7 ${pct.toFixed(1)}%`, 520, y);
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      roundRect(ctx, 92, y + 12, 428, 14, 7);
+      ctx.fill();
+      ctx.fillStyle = l.color;
+      roundRect(ctx, 92, y + 12, Math.max(14, (pct / 100) * 428), 14, 7);
+      ctx.fill();
+    });
+    // right: real connect rows (same data + actions as the contact rows)
+    ctx.textAlign = 'left';
+    ctx.font = FONT(26, 600);
+    ctx.fillStyle = ACCENT;
+    ctx.fillText('CONNECT', 570, 152);
+    contactRows(contactInfo).slice(2).forEach((r, i) => {
+      const y = 196 + i * 70;
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      roundRect(ctx, 570, y, 364, 56, 28);
+      ctx.fill();
+      ctx.font = FONT(19, 700);
+      ctx.fillStyle = ACCENT;
+      ctx.fillText(r.label, 598, y + 35);
+      ctx.font = FONT(18, 500);
+      ctx.fillStyle = TEXT;
+      ctx.fillText(String(r.value).slice(0, 26), 720, y + 35);
+    });
+    ctx.textAlign = 'center';
+    ctx.font = FONT(21, 500);
+    ctx.fillStyle = MUTED;
+    ctx.fillText('Tap a connect row to open the real link', w / 2, h - 40);
+  });
+}
+
+/** The Contact page's divs: hero copy + the real info rows + form note. */
+export function contactPageTexture(contactInfo, projectCount) {
+  return createTexture(1024, 640, (ctx, w, h) => {
+    glassPanel(ctx, w, h);
+    drawTitle(ctx, 'CONTACT ME', w, 70, 44);
+    ctx.textAlign = 'center';
+    ctx.font = FONT(25, 600);
+    ctx.fillStyle = ACCENT_SOFT;
+    ctx.fillText("Let's build something extraordinary together.", w / 2, 126);
+    ctx.font = FONT(22, 500);
+    ctx.fillStyle = DIM;
+    ctx.fillText("Reach out and I'll get back within 24 hours.", w / 2, 162);
+    // real info rows (same actions as the contact rows)
+    contactRows(contactInfo).forEach((r, i) => {
+      const y = 230 + i * 62;
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      roundRect(ctx, 110, y, w - 220, 50, 25);
+      ctx.fill();
+      ctx.font = FONT(21, 700);
+      ctx.fillStyle = ACCENT;
+      ctx.textAlign = 'left';
+      ctx.fillText(r.label, 140, y + 32);
+      ctx.font = FONT(21, 500);
+      ctx.fillStyle = TEXT;
+      ctx.fillText(String(r.value), 380, y + 32);
+    });
+    ctx.textAlign = 'center';
+    ctx.font = FONT(21, 500);
+    ctx.fillStyle = MUTED;
+    ctx.fillText('Fill out the form and I\u2019ll respond as soon as possible.', w / 2, h - 34);
+    void projectCount;
+  });
+}
