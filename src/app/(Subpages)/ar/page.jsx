@@ -11,11 +11,10 @@ export const metadata = buildMetadata({
 const ARExperience = dynamic(() => import('@/app/compenents/arvr/ARExperience'), {
   ssr: false,
   loading: () => (
-    <div className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-[#04060f]">
+    <div className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-[#0a1022]">
       <div className="pointer-events-none absolute inset-0 grid-bg opacity-60" />
-      <div className="aurora1 absolute -left-32 top-10 h-96 w-96 rounded-full bg-emerald-500/25 blur-[130px]" />
-      <div className="orb-rotate h-16 w-16 rounded-full border-2 border-emerald-400/20 border-t-emerald-400" />
-      <p className="mt-6 animate-pulse text-sm font-semibold tracking-[0.3em] text-emerald-400">PREPARING AR EXPERIENCE…</p>
+      <div className="h-16 w-16 animate-spin rounded-full border-2 border-[#76e6ff]/20 border-t-[#76e6ff]" />
+      <p className="mt-6 animate-pulse text-sm font-semibold tracking-[0.3em] text-[#76e6ff]">PREPARING AR EXPERIENCE…</p>
     </div>
   ),
 });
