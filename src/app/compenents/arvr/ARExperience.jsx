@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 import SafeCanvas from '../SafeCanvas';
 import { capabilityReport, getCameraAPI } from './capability';
@@ -295,8 +296,10 @@ export default function ARExperience() {
   return (
     <>
       {phase === 'detecting' && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#03070a]">
-          <p className="animate-pulse text-sm font-semibold tracking-[0.3em] text-emerald-400">CHECKING DEVICE CAPABILITIES…</p>
+        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-[#04060f]">
+          <div className="pointer-events-none absolute inset-0 grid-bg opacity-60" />
+          <div className="orb-rotate h-16 w-16 rounded-full border-2 border-emerald-400/20 border-t-emerald-400" />
+          <p className="mt-6 animate-pulse text-sm font-semibold tracking-[0.3em] text-emerald-400">CHECKING DEVICE CAPABILITIES…</p>
         </div>
       )}
       {phase === 'gate' && (
@@ -345,7 +348,12 @@ export default function ARExperience() {
           </div>
 
           {/* top bar */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
+          <motion.div
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4"
+          >
             <div className="pointer-events-auto rounded-2xl border border-white/10 bg-black/45 px-4 py-2.5 backdrop-blur-xl">
               <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-emerald-400">
                 AR Experience · {tier === 'xr' ? 'WebXR' : tier === 'camera' ? 'Camera' : '3D Stage'}
@@ -374,10 +382,15 @@ export default function ARExperience() {
                 Exit to website
               </Link>
             </div>
-          </div>
+          </motion.div>
 
           {/* bottom section chips */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 p-4"
+          >
             <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
               {SECTIONS.map((s) => (
                 <button
@@ -399,7 +412,7 @@ export default function ARExperience() {
                 {notice}
               </p>
             )}
-          </div>
+          </motion.div>
         </div>
       )}
     </>
