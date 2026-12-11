@@ -44,7 +44,7 @@ function Reticle({ hitSource, visible }) {
     <group ref={ref} visible={false}>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.075, 0.095, 32]} />
-        <meshBasicMaterial color="#76e6ff" transparent opacity={0.9} toneMapped={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#22ff5e" transparent opacity={0.9} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.022, 16]} />
@@ -65,7 +65,7 @@ function GlowRing() {
   return (
     <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}>
       <ringGeometry args={[0.34, 0.4, 48]} />
-      <meshBasicMaterial color="#76e6ff" transparent opacity={0.5} toneMapped={false} side={THREE.DoubleSide} depthWrite={false} />
+      <meshBasicMaterial color="#22ff5e" transparent opacity={0.5} toneMapped={false} side={THREE.DoubleSide} depthWrite={false} />
     </mesh>
   );
 }
@@ -83,7 +83,7 @@ export default function ArStage({ section = 'intro', onAction, xrHitSource = nul
       {/* podium */}
       <mesh position={[0, 0.05, 0]}>
         <cylinderGeometry args={[0.3, 0.34, 0.1, 40]} />
-        <meshStandardMaterial color="#0a1428" metalness={0.5} roughness={0.4} />
+        <meshStandardMaterial color="#07140c" metalness={0.5} roughness={0.4} />
       </mesh>
       {/* real avatar model */}
       <Avatar fitHeight={0.55} yOffset={0.11} position={[0, 0, 0]} />

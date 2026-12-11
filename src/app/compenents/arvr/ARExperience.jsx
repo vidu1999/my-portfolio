@@ -19,9 +19,10 @@ import { capabilityReport, getCameraAPI } from './capability';
 import { startXR, getHitPose } from './xrSession';
 import { attachGestures } from './controls';
 import ArStage from './scene/ArStage';
-import { SECTIONS } from './scene/panels';
 import ExperienceGate from './ExperienceGate';
 import { publicAsset } from '@/app/lib/publicAsset';
+import { VkjLogo, IconPill, TechStrip, RingStack, ProjectMiniCarousel, BottomNav, ArHints } from './NeonUi';
+import { Box, X } from 'lucide-react';
 
 function CanvasBridge({ onReady }) {
   const gl = useThree((s) => s.gl);
@@ -293,10 +294,22 @@ export default function ARExperience() {
     sessionRef.current?.end?.();
   };
 
+  const toggleFullscreen = () => {
+    try {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    } catch {
+      /* fullscreen unavailable */
+    }
+  };
+
   return (
     <>
       {phase === 'detecting' && (
-        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-[#0a1022]">
+        <div className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-[#03070a]">
           <div className="pointer-events-none absolute inset-0 grid-bg opacity-60" />
           <div className="h-16 w-16 animate-spin rounded-full border-2 border-[#76e6ff]/20 border-t-[#76e6ff]" />
           <p className="mt-6 animate-pulse text-sm font-semibold tracking-[0.3em] text-[#76e6ff]">CHECKING DEVICE CAPABILITIES…</p>
@@ -314,7 +327,7 @@ export default function ARExperience() {
       )}
 
       {phase === 'running' && (
-        <div ref={containerRef} className="fixed inset-0 z-40 bg-[#0a1022]">
+        <div ref={containerRef} className="fixed inset-0 z-40 bg-[#03070a]">
           <video
             ref={videoRef}
             className={`absolute inset-0 h-full w-full object-cover ${tier === 'camera' ? '' : 'hidden'}`}
@@ -328,7 +341,7 @@ export default function ARExperience() {
               dpr={[1, 2]}
               camera={{ fov: 55, position: [0, 1.02, 1.78], near: 0.05, far: 40 }}
             >
-              {tier === 'stage' && <color attach="background" args={['#0a1022']} />}
+              {tier === 'stage' && <color attach="background" args={['#03070a']} />}
               <ambientLight intensity={0.85} />
               <directionalLight position={[2.4, 3.2, 2.2]} intensity={0.75} />
               <group
@@ -347,65 +360,94 @@ export default function ARExperience() {
             </SafeCanvas>
           </div>
 
-          {/* top bar */}
+          {/* ── neon mockup UI ── */}
+
+          {/* top bar: VKJ/> logo · experience pill · close */}
           <motion.div
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4"
           >
-            <div className="pointer-events-auto rounded-[18px] border border-[rgba(118,230,255,.24)] bg-[rgba(8,16,34,.7)] px-3.5 py-2.5 shadow-[0_16px_28px_rgba(0,0,0,.28),0_0_20px_rgba(118,230,255,.10)] backdrop-blur-[14px]">
-              <p className="text-[11px] font-extrabold uppercase tracking-[.12em] text-[#76e6ff]">
-                AR Experience · {tier === 'xr' ? 'WebXR' : tier === 'camera' ? 'Camera' : '3D Stage'}
-              </p>
-              <p className="mt-0.5 text-xs text-[#9fb3d6]">
-                {tier === 'xr' && !placed
-                  ? 'Point at a surface and tap to place the portfolio'
-                  : 'Tap panels · drag to rotate · pinch to scale'}
-              </p>
-            </div>
-            <div className="pointer-events-auto flex items-center gap-2">
+            <VkjLogo />
+            <div className="flex items-center gap-2.5">
+              <IconPill
+                icon={Box}
+                label={`AR Experience · ${tier === 'xr' ? 'WebXR' : tier === 'camera' ? 'Camera' : '3D Stage'}`}
+                sub={tier === 'xr' && !placed ? 'Point at a surface and tap to place the portfolio' : 'Holographic overlay is live'}
+                dot
+              />
               {tier === 'xr' && (
                 <button
                   type="button"
                   onClick={() => setPlaced(false)}
-                  className="cursor-pointer rounded-full border border-white/15 bg-white/[.08] px-3.5 py-[9px] text-xs font-bold text-[#eff7ff] backdrop-blur-xl transition duration-150 hover:-translate-y-0.5"
+                  className="pointer-events-auto cursor-pointer rounded-full border border-[#22ff5e]/55 bg-[rgba(4,18,11,0.62)] px-4 py-2 text-xs font-bold text-[#d6ffe2] backdrop-blur-xl transition duration-150 hover:-translate-y-0.5"
                 >
                   Re-place
                 </button>
               )}
-              <Link
-                href="/"
-                onClick={exitToSite}
-                className="rounded-full bg-[linear-gradient(180deg,#9beeff,#6ccfff)] px-4 py-2.5 text-sm font-extrabold text-[#173050] shadow-[0_12px_20px_rgba(118,230,255,.18)] transition duration-150 hover:-translate-y-0.5"
-              >
-                Exit to website
-              </Link>
+            </div>
+            <Link
+              href="/"
+              onClick={exitToSite}
+              aria-label="Exit to website"
+              className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full border border-[#22ff5e]/55 bg-[rgba(4,18,11,0.62)] text-[#22ff5e] backdrop-blur-xl shadow-[0_0_22px_rgba(34,255,94,0.35)] transition duration-150 hover:-translate-y-0.5"
+            >
+              <X className="h-5 w-5" strokeWidth={2.4} />
+            </Link>
+          </motion.div>
+
+          {/* hero intro card + tech strip */}
+          <motion.div
+            initial={{ opacity: 0, x: -26 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute left-4 top-[88px] w-[364px] max-w-[calc(100vw-2rem)]"
+          >
+            <div className="relative overflow-hidden rounded-3xl border border-[#22ff5e]/50 bg-[rgba(4,18,11,0.62)] p-4 pr-[138px] shadow-[0_0_30px_rgba(34,255,94,0.22)] backdrop-blur-2xl">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={publicAsset('bg/vkj2.jpg')}
+                alt="Vidura Kavinda"
+                className="absolute -right-2 top-0 h-full w-[136px] object-cover object-top opacity-90 [mask-image:linear-gradient(90deg,transparent,black_30%)]"
+              />
+              <p className="text-sm font-bold text-[#c9ffd6]">Hi, I&apos;m</p>
+              <p className="text-2xl font-extrabold leading-tight text-white">
+                <span className="text-[#22ff5e]">Vidura</span> Kavinda
+              </p>
+              <p className="mt-0.5 text-xs font-bold text-[#c9ffd6]">Fullstack Developer &amp; DevOps</p>
+              <p className="mt-2 border-l-2 border-[#22ff5e] pl-2 text-[11px] font-semibold leading-snug text-[#8dffab]">
+                Turning Ideas into
+                <br />
+                Immersive Digital Experiences
+              </p>
+            </div>
+            <div className="mt-2.5">
+              <TechStrip />
             </div>
           </motion.div>
 
-          {/* bottom section chips */}
+          {/* real-project carousel over the glowing emitter rings */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none absolute inset-x-0 bottom-[132px] flex flex-col items-center gap-1"
+          >
+            <ProjectMiniCarousel onSelect={() => setSection('projects')} />
+            <RingStack />
+          </motion.div>
+
+          {/* bottom nav · gesture hints · notice */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.6, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-none absolute inset-x-0 bottom-0 p-4"
           >
-            <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
-              {SECTIONS.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setSection(s.id)}
-                  className={`cursor-pointer rounded-full border px-3 py-[7px] text-[11px] font-bold tracking-[.01em] backdrop-blur-xl transition duration-150 hover:-translate-y-0.5 ${
-                    section === s.id
-                      ? 'border-transparent bg-[linear-gradient(180deg,rgba(255,255,255,.9),rgba(227,241,255,.85))] text-[#223052] shadow-[0_8px_18px_rgba(255,255,255,.16)]'
-                      : 'border-white/15 bg-white/[.07] text-[#d4e3ff]'
-                  }`}
-                >
-                  {s.glyph} {s.label}
-                </button>
-              ))}
+            <div className="flex flex-col items-center gap-2.5">
+              <BottomNav active={section} onNav={setSection} />
+              <ArHints onFullscreen={toggleFullscreen} />
             </div>
             {notice && (
               <p className="mx-auto mt-2 max-w-md rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-center text-[11px] text-amber-200">
