@@ -70,7 +70,13 @@ function GlowRing() {
   );
 }
 
-export default function ArStage({ section = 'intro', onAction, xrHitSource = null, placed = false }) {
+export default function ArStage({
+  section = 'intro',
+  onAction,
+  xrHitSource = null,
+  placed = false,
+  contentPosition = [0, 0.98, -0.02],
+}) {
   const latest = useMemo(
     () => [...projectsData].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 2),
     []
@@ -87,30 +93,62 @@ export default function ArStage({ section = 'intro', onAction, xrHitSource = nul
       </mesh>
       {/* real avatar model */}
       <Avatar fitHeight={0.55} yOffset={0.11} position={[0, 0, 0]} />
-      {/* station arc (small panels) */}
+      {/* station arc (small panels) — each one is drag-placeable */}
       {STATION_SECTIONS.map((id, i) => {
         const meta = SECTIONS.find((s) => s.id === id) || { label: id, glyph: '◆' };
         const a = STATION_ANGLES[i];
         return (
-          <StationPanel
+          <group
             key={id}
-            label={meta.label}
-            glyph={meta.glyph}
+            userData={{ dragId: `station-${id}` }}
             position={[Math.sin(a) * 1.06, 0.36, Math.cos(a) * 1.06]}
             rotation={[0, a + Math.PI, 0]}
-            action={{ type: 'section', id }}
-            onAction={onAction}
-          />
+          >
+            <StationPanel
+              label={meta.label}
+              glyph={meta.glyph}
+              action={{ type: 'section', id }}
+              onAction={onAction}
+            />
+          </group>
         );
       })}
-      {/* content panel per section */}
-      {section === 'intro' && <IntroPanel position={[0, 0.98, -0.02]} />}
-      {section === 'about' && <AboutPanel position={[0, 0.98, -0.02]} />}
-      {section === 'projects' && <ProjectCarousel position={[0, 0.98, -0.02]} onAction={onAction} />}
-      {section === 'latest' && <ProjectCarousel projects={latest} position={[0, 0.98, -0.02]} onAction={onAction} />}
-      {section === 'skills' && <SkillsPanel position={[0, 0.98, -0.02]} />}
-      {section === 'testimonials' && <TestimonialsPanel position={[0, 0.98, -0.02]} />}
-      {section === 'contact' && <ContactPanel position={[0, 0.98, -0.02]} onAction={onAction} />}
+      {/* content panel per section — drag-placeable, position persists per section */}
+      {section === 'intro' && (
+        <group key="panel-intro" userData={{ dragId: 'panel' }} position={contentPosition}>
+          <IntroPanel />
+        </group>
+      )}
+      {section === 'about' && (
+        <group key="panel-about" userData={{ dragId: 'panel' }} position={contentPosition}>
+          <AboutPanel />
+        </group>
+      )}
+      {section === 'projects' && (
+        <group key="panel-projects" userData={{ dragId: 'panel' }} position={contentPosition}>
+          <ProjectCarousel onAction={onAction} />
+        </group>
+      )}
+      {section === 'latest' && (
+        <group key="panel-latest" userData={{ dragId: 'panel' }} position={contentPosition}>
+          <ProjectCarousel projects={latest} onAction={onAction} />
+        </group>
+      )}
+      {section === 'skills' && (
+        <group key="panel-skills" userData={{ dragId: 'panel' }} position={contentPosition}>
+          <SkillsPanel />
+        </group>
+      )}
+      {section === 'testimonials' && (
+        <group key="panel-testimonials" userData={{ dragId: 'panel' }} position={contentPosition}>
+          <TestimonialsPanel />
+        </group>
+      )}
+      {section === 'contact' && (
+        <group key="panel-contact" userData={{ dragId: 'panel' }} position={contentPosition}>
+          <ContactPanel onAction={onAction} />
+        </group>
+      )}
       <Reticle hitSource={xrHitSource} visible={!placed} />
     </group>
   );
