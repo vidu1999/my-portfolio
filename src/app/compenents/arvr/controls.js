@@ -5,13 +5,15 @@
  * used by the non-WebXR fallbacks (camera-overlay AR and VR walkthrough).
  *
  * Gestures (on any element):
- *   - single-pointer drag      → onDrag(dx, dy)        (rotate / look)
+ *   - single-pointer drag      → onDrag(dx, dy, grab)  (rotate / look; when
+ *                                onGrab returned a target it is passed as grab)
  *   - two-pointer pinch        → onPinch(scaleFactor)  (scale the stage)
  *   - two-pointer pan          → onPan(dx, dy)         (move the stage)
  *   - quick tap                → onTap(clientX, clientY)
+ *   - pointerdown pick         → onGrab(clientX, clientY) → drag target or null
  */
 
-export function attachGestures(el, { onDrag, onPinch, onPan, onTap } = {}) {
+export function attachGestures(el, { onDrag, onPinch, onPan, onTap, onGrab } = {}) {
   const pointers = new Map();
   let lastSingle = null;
   let lastPinchDist = null;
@@ -19,6 +21,7 @@ export function attachGestures(el, { onDrag, onPinch, onPan, onTap } = {}) {
   let downAt = 0;
   let downPos = null;
   let moved = 0;
+  let grabTarget = null;
 
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const centroid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
@@ -32,7 +35,9 @@ export function attachGestures(el, { onDrag, onPinch, onPan, onTap } = {}) {
       downPos = { x: e.clientX, y: e.clientY };
       moved = 0;
       lastSingle = { x: e.clientX, y: e.clientY };
+      grabTarget = onGrab ? onGrab(e.clientX, e.clientY) : null;
     } else if (pointers.size === 2) {
+      grabTarget = null;
       const [a, b] = [...pointers.values()];
       lastPinchDist = dist(a, b);
       lastCentroid = centroid(a, b);
@@ -46,7 +51,7 @@ export function attachGestures(el, { onDrag, onPinch, onPan, onTap } = {}) {
     pointers.set(e.pointerId, cur);
     if (pointers.size === 1 && lastSingle) {
       moved += Math.hypot(cur.x - lastSingle.x, cur.y - lastSingle.y);
-      onDrag?.(cur.x - lastSingle.x, cur.y - lastSingle.y);
+      onDrag?.(cur.x - lastSingle.x, cur.y - lastSingle.y, grabTarget);
       lastSingle = cur;
     } else if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
@@ -68,6 +73,7 @@ export function attachGestures(el, { onDrag, onPinch, onPan, onTap } = {}) {
       lastPinchDist = null;
       lastCentroid = null;
     }
+    if (pointers.size === 0) grabTarget = null;
     if (
       e.type === 'pointerup' &&
       performance.now() - downAt < 350 &&

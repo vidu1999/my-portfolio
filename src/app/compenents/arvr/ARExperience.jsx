@@ -6,8 +6,10 @@
  *   1. WebXR immersive-ar with hit-test surface placement (+ dom-overlay UI)
  *   2. Camera passthrough with the real 3D stage overlay (iOS & Android)
  *   3. Plain 3D stage on the site background (no camera / denied / desktop)
- * Interactions: tap to select, drag to rotate, pinch to scale, two-finger
- * drag to move, section navigation, re-place, exit to the normal website.
+ * Interactions: tap to select, tap the table to place the stage (camera/stage
+ * tiers), drag any screen to place it where you like, drag to rotate, pinch to
+ * scale, two-finger drag to move, section navigation, re-place, exit to the
+ * normal website.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -50,6 +52,8 @@ export default function ARExperience() {
   const [notice, setNotice] = useState('');
   const [section, setSection] = useState('intro');
   const [placed, setPlaced] = useState(false);
+  const [placing, setPlacing] = useState(false); // camera/stage: tap-to-place mode
+  const [toast, setToast] = useState('');
   const [glCtx, setGlCtx] = useState(null);
 
   const containerRef = useRef(null);
@@ -60,8 +64,20 @@ export default function ARExperience() {
   const cameraStreamRef = useRef(null);
   const tierRef = useRef(null);
   const placedRef = useRef(false);
+  const placingRef = useRef(false);
+  const sectionRef = useRef('intro');
+  const panelPosRef = useRef({}); // per-section content panel positions (drag placements)
+  const toastRef = useRef(null);
   tierRef.current = tier;
   placedRef.current = placed;
+  placingRef.current = placing;
+  sectionRef.current = section;
+
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+    clearTimeout(toastRef.current);
+    toastRef.current = setTimeout(() => setToast(''), 2400);
+  }, []);
 
   // ── capability detection (no permission touched) ──
   useEffect(() => {
@@ -94,16 +110,18 @@ export default function ARExperience() {
     } else if (action.type === 'section') {
       setSection(action.id);
     } else if (action.type === 're-place') {
-      setPlaced(false);
+      if (tierRef.current === 'xr') setPlaced(false);
+      else setPlacing(true);
     }
   }, []);
 
   // ── tap picking (camera/stage tiers + xr overlay taps) ──
+  // Returns true when the tap hit an interactive panel.
   const pickAt = useCallback(
     (clientX, clientY) => {
       const { gl, camera } = glRef.current || {};
       const root = stageRef.current;
-      if (!gl || !camera || !root) return;
+      if (!gl || !camera || !root) return false;
       const rect = gl.domElement.getBoundingClientRect();
       const ndc = new THREE.Vector2(
         ((clientX - rect.left) / rect.width) * 2 - 1,
@@ -117,14 +135,66 @@ export default function ARExperience() {
         while (o) {
           if (o.userData && typeof o.userData.action === 'function') {
             o.userData.action();
-            return;
+            return true;
           }
           o = o.parent;
         }
       }
+      return false;
     },
     []
   );
+
+  // ── tap-to-place: anchor the whole hologram stage at the tapped table spot ──
+  const placeAt = useCallback(
+    (clientX, clientY) => {
+      const { gl, camera } = glRef.current || {};
+      const stage = stageRef.current;
+      if (!gl || !camera || !stage) return;
+      const rect = gl.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1
+      );
+      const raycaster = new THREE.Raycaster();
+      raycaster.setFromCamera(ndc, camera);
+      // intersect the hologram "table" plane (the stage's ground level)
+      const planeY = stage.position.y;
+      const dirY = raycaster.ray.direction.y;
+      const t = Math.abs(dirY) > 1e-4 ? (planeY - raycaster.ray.origin.y) / dirY : -1;
+      const valid = t > 0.6 && t < 3.6;
+      const dist = valid ? t : 2.2;
+      const p = raycaster.ray.origin.clone().addScaledVector(raycaster.ray.direction, dist);
+      stage.position.x = THREE.MathUtils.clamp(p.x, -2.2, 2.2);
+      stage.position.z = THREE.MathUtils.clamp(p.z, -2.6, 2.2);
+      setPlacing(false);
+      showToast('Holograms placed — drag any screen to fine-tune');
+    },
+    [showToast]
+  );
+
+  // ── drag-placeable screen pick (station cards + the content panel) ──
+  const findDragTarget = useCallback((clientX, clientY) => {
+    const { gl, camera } = glRef.current || {};
+    const root = stageRef.current;
+    if (!gl || !camera || !root) return null;
+    const rect = gl.domElement.getBoundingClientRect();
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1
+    );
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObjects(root.children, true);
+    for (const hit of hits) {
+      let o = hit.object;
+      while (o && o !== root) {
+        if (o.userData && o.userData.dragId) return { obj: o, depth: hit.distance };
+        o = o.parent;
+      }
+    }
+    return null;
+  }, []);
 
   const pickCenter = useCallback(() => {
     const { gl, camera } = glRef.current || {};
@@ -145,31 +215,68 @@ export default function ARExperience() {
     }
   }, []);
 
-  // ── gestures (rotate / pinch scale / pan / tap) ──
+  // ── gestures (drag a screen to place it / rotate / pinch scale / pan / tap) ──
   useEffect(() => {
     if (phase !== 'running' || !containerRef.current) return undefined;
     const t = tierRef.current;
-    const stage = stageRef.current;
     const detach = attachGestures(containerRef.current, {
-      onDrag: t === 'xr' ? undefined : (dx, dy) => {
+      onDrag: t === 'xr' ? undefined : (dx, dy, grab) => {
+        const stage = stageRef.current;
         if (!stage) return;
-        stage.rotation.y += dx * 0.006;
-        stage.rotation.x = Math.max(-0.3, Math.min(0.3, stage.rotation.x + dy * 0.002));
+        if (grab && grab.obj) {
+          // move the grabbed screen along the camera plane at its depth
+          const { gl, camera } = glRef.current || {};
+          if (!gl || !camera) return;
+          const rect = gl.domElement.getBoundingClientRect();
+          const worldPerPixel = (2 * Math.tan((camera.fov * Math.PI) / 360) * grab.depth) / rect.height;
+          const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+          const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+          const worldDelta = right
+            .multiplyScalar(dx * worldPerPixel)
+            .add(up.multiplyScalar(-dy * worldPerPixel));
+          const q = stage.getWorldQuaternion(new THREE.Quaternion()).invert();
+          const local = worldDelta.applyQuaternion(q).divideScalar(stage.scale.x || 1);
+          const o = grab.obj;
+          o.position.add(local);
+          o.position.y = THREE.MathUtils.clamp(o.position.y, 0.12, 2.0);
+          const radial = Math.hypot(o.position.x, o.position.z);
+          if (radial > 2.4) {
+            o.position.x *= 2.4 / radial;
+            o.position.z *= 2.4 / radial;
+          }
+          if (o.userData.dragId === 'panel') {
+            panelPosRef.current[sectionRef.current] = [o.position.x, o.position.y, o.position.z];
+          }
+        } else {
+          stage.rotation.y += dx * 0.006;
+          stage.rotation.x = Math.max(-0.3, Math.min(0.3, stage.rotation.x + dy * 0.002));
+        }
       },
+      onGrab: t === 'xr' ? undefined : (x, y) => findDragTarget(x, y),
       onPinch: (factor) => {
+        const stage = stageRef.current;
         if (!stage) return;
         const s = Math.max(0.45, Math.min(1.7, stage.scale.x * factor));
         stage.scale.setScalar(s);
       },
       onPan: (dx, dy) => {
+        const stage = stageRef.current;
         if (!stage) return;
         stage.position.x = Math.max(-1, Math.min(1, stage.position.x + dx * 0.0022));
         stage.position.y = Math.max(-0.8, Math.min(0.9, stage.position.y - dy * 0.0022));
       },
-      onTap: t === 'xr' ? undefined : (x, y) => pickAt(x, y),
+      onTap: t === 'xr' ? undefined : (x, y) => {
+        const picked = pickAt(x, y);
+        if (!picked && placingRef.current) placeAt(x, y);
+      },
     });
     return detach;
-  }, [phase, pickAt]);
+  }, [phase, pickAt, placeAt, findDragTarget]);
+
+  // ── camera/stage tiers start in tap-to-place mode ──
+  useEffect(() => {
+    if (phase === 'running' && tier && tier !== 'xr') setPlacing(true);
+  }, [phase, tier]);
 
   // ── XR session lifecycle ──
   const startXRMode = useCallback(
@@ -353,6 +460,7 @@ export default function ARExperience() {
                   onAction={handleAction}
                   xrHitSource={tier === 'xr' ? sessionRef.current?.hitSource ?? null : null}
                   placed={placed}
+                  contentPosition={panelPosRef.current[section]}
                 />
               </group>
               <CameraLook />
@@ -377,15 +485,13 @@ export default function ARExperience() {
                 sub={tier === 'xr' && !placed ? 'Point at a surface and tap to place the portfolio' : 'Holographic overlay is live'}
                 dot
               />
-              {tier === 'xr' && (
-                <button
-                  type="button"
-                  onClick={() => setPlaced(false)}
-                  className="pointer-events-auto cursor-pointer rounded-full border border-[#22ff5e]/55 bg-[rgba(4,18,11,0.62)] px-4 py-2 text-xs font-bold text-[#d6ffe2] backdrop-blur-xl transition duration-150 hover:-translate-y-0.5"
-                >
-                  Re-place
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => handleAction({ type: 're-place' })}
+                className="pointer-events-auto cursor-pointer rounded-full border border-[#22ff5e]/55 bg-[rgba(4,18,11,0.62)] px-4 py-2 text-xs font-bold text-[#d6ffe2] backdrop-blur-xl transition duration-150 hover:-translate-y-0.5"
+              >
+                Re-place
+              </button>
             </div>
             <Link
               href="/"
@@ -455,6 +561,36 @@ export default function ARExperience() {
               </p>
             )}
           </motion.div>
+
+          {/* tap-to-place hint (camera/stage tiers) */}
+          {placing && tier !== 'xr' && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="pointer-events-none absolute inset-x-0 top-[42%] flex justify-center"
+            >
+              <div className="flex items-center gap-2.5 rounded-full border border-[#22ff5e]/55 bg-[rgba(4,18,11,0.72)] px-5 py-2.5 text-sm font-bold text-white backdrop-blur-xl shadow-[0_0_22px_rgba(34,255,94,0.35)]">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#22ff5e] opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#22ff5e]" />
+                </span>
+                Tap on your table to place the holograms
+              </div>
+            </motion.div>
+          )}
+
+          {/* placement / drag feedback toast */}
+          {toast && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="pointer-events-none absolute inset-x-0 bottom-[22%] flex justify-center"
+            >
+              <div className="rounded-full border border-[#22ff5e]/45 bg-[rgba(4,18,11,0.72)] px-5 py-2 text-sm font-semibold text-[#e8fff0] backdrop-blur-xl">
+                {toast}
+              </div>
+            </motion.div>
+          )}
         </div>
       )}
     </>
