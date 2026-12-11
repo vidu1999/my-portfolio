@@ -83,7 +83,7 @@ export function Panel({ texture, width, height, action, onAction, renderOrder = 
       </mesh>
       <mesh position={[0, 0, -0.004]} renderOrder={renderOrder - 1}>
         <planeGeometry args={[width + 0.018, height + 0.018]} />
-        <meshBasicMaterial color="#76e6ff" transparent opacity={0.14} depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial color="#22ff5e" transparent opacity={0.14} depthWrite={false} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -476,7 +476,7 @@ export function Waypoint({ action, onAction, active = false, ...props }) {
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.16, 0.22, 32]} />
         <meshBasicMaterial
-          color={active ? '#9beeff' : '#76e6ff'}
+          color={active ? '#4dff81' : '#22ff5e'}
           transparent
           opacity={active ? 0.85 : 0.4}
           side={THREE.DoubleSide}
