@@ -11,13 +11,15 @@ import Corsorfy from './Corsorfy';
 export default function HomeScreen() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-between relative">
-      <div className="absolute inset-0 overflow-hidden fixed">
+      {/* fixed backdrop: one fixed wrapper (no absolute/fixed class clash) and
+          the image fills it absolutely — avoids the iOS fixed-<img> scroll jitter */}
+      <div className="fixed inset-0 overflow-hidden">
         <Image
           src={bg}
           alt="Decorative portfolio background"
           priority
           sizes="100vw"
-          className="w-full h-full object-cover object-center opacity-25 overflow-hidden fixed"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-25"
         />
       </div>
 
