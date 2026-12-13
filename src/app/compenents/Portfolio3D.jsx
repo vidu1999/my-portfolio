@@ -697,7 +697,7 @@ const ContactPanel = React.memo(function ContactPanel({ active, onFront, showToa
   <section
     onClick={() => onFront("contact")}
     className={cls(
-      "panel absolute bottom-[88px] right-11 max-h-[178px] lg:max-h-[158px] w-[305px] overflow-hidden rounded-[28px] border border-white/20 bg-[linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08)_12%,rgba(255,255,255,.05)_18%,rgba(8,14,28,.42)_100%),linear-gradient(145deg,rgba(118,230,255,.10),rgba(95,135,255,.06))] p-4 shadow-[0_0_0_1px_rgba(255,255,255,.08)_inset,0_12px_30px_rgba(0,0,0,.24),0_0_40px_rgba(118,230,255,.08),0_28px_50px_rgba(5,12,28,.45)] [backdrop-filter:blur(18px)] [-webkit-backdrop-filter:blur(18px)] [transform:translateZ(60px)_rotateY(-10deg)_rotateX(4deg)] cursor-pointer max-[1080px]:relative max-[1080px]:inset-auto max-[1080px]:col-span-4 max-[1080px]:min-h-0 max-[1080px]:w-auto max-[1080px]:[transform:none!important] max-[760px]:col-span-1",
+      "panel absolute bottom-[88px] right-11 max-h-[178px] lg:max-h-[158px] w-[305px] overflow-hidden rounded-[28px] border border-white/20 bg-[linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08)_12%,rgba(255,255,255,.05)_18%,rgba(8,14,28,.42)_100%),linear-gradient(145deg,rgba(118,230,255,.10),rgba(95,135,255,.06))] p-4 shadow-[0_0_0_1px_rgba(255,255,255,.08)_inset,0_12px_30px_rgba(0,0,0,.24),0_0_40px_rgba(118,230,255,.08),0_28px_50px_rgba(5,12,28,.45)] [backdrop-filter:blur(18px)] [-webkit-backdrop-filter:blur(18px)] [transform:translateZ(60px)_rotateY(-10deg)_rotateX(4deg)] cursor-pointer max-[1080px]:relative max-[1080px]:inset-auto max-[1080px]:col-span-4 max-[1080px]:min-h-0 max-[1080px]:max-h-none max-[1080px]:w-auto max-[1080px]:[transform:none!important] max-[760px]:col-span-1",
       layer
     )}
   >
@@ -1221,8 +1221,10 @@ export default function PortfolioDeskReactTailwind() {
           background:linear-gradient(90deg, #ffd96b, #7ef0cb);
         }
 
+        html{overflow-x:hidden}
+
         @media (max-width:1080px){
-          body{overflow:auto!important}
+          body{overflow-y:auto!important; overflow-x:hidden!important; overscroll-behavior-x:none}
         }
       ` }} />
 
@@ -1234,7 +1236,7 @@ export default function PortfolioDeskReactTailwind() {
             ref={sceneRef}
             onPointerMove={onPointerMove}
             onPointerLeave={onPointerLeave}
-            className="relative w-[min(1220px,98vw)] h-[min(790px,96vh)] [perspective:1800px] [perspective-origin:50%_42%] max-[1080px]:h-auto max-[1080px]:min-h-[100svh] max-[1080px]:[perspective:none]"
+            className="relative w-[min(1220px,98vw)] h-[min(790px,96vh)] [perspective:1800px] [perspective-origin:50%_42%] max-[1080px]:h-auto max-[1080px]:w-full max-[1080px]:min-h-[100svh] max-[1080px]:[perspective:none]"
           >
             <div
               className={cls(
